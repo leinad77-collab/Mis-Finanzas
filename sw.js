@@ -1,14 +1,15 @@
 // Service worker: guarda una copia de la app para que abra sin internet.
 // Cada vez que publiques una versión nueva, sube este número (v1 → v2 → v3...).
-const VERSION = 'mis-finanzas-v7'
+const VERSION = 'mis-finanzas-v8'
 
 self.addEventListener('install', () => self.skipWaiting())
 
 self.addEventListener('activate', (evento) => {
-  // Borra las copias de versiones anteriores.
+  // Borra las copias de versiones anteriores de esta app (no las de Mi Entreno, que comparte dominio).
   evento.waitUntil(
     caches.keys()
-      .then((claves) => Promise.all(claves.filter((c) => c !== VERSION).map((c) => caches.delete(c))))
+      .then((claves) => claves.filter((c) => c.startsWith('mis-finanzas-') && c !== VERSION))
+      .then((viejas) => Promise.all(viejas.map((c) => caches.delete(c))))
       .then(() => self.clients.claim()),
   )
 })
